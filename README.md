@@ -16,6 +16,7 @@
 * **🕒 Human-Readable Posted Dates**: Real-time relative posting timestamps on job cards and detail pages (e.g. `2h ago`, `Yesterday`).
 * **⚡ Real-Time Automated Sync**: Node.js background timer continuously fetches and links new job arrivals from external feeds every 10 minutes.
 * **🔗 Direct 1-Click Company Apply**: Direct redirect to verified **HTTP 200 OK** company career portals (Razorpay, Postman, Flipkart, Swiggy, BrowserStack, Google, Amazon, etc.) or prefilled recruiter email client drafts.
+* **🤖 Continuous Deployment via Git**: Includes GitHub Actions workflow (`.github/workflows/deploy.yml`) that automatically builds and deploys your Flutter Web app live online whenever you push to `main`!
 * **📄 Master Resume Builder**: Profile management for candidate skills, work history, projects, and contact info.
 
 ---
@@ -43,6 +44,7 @@
 * **Backend API**: Node.js + Express.js REST API (`backend/`).
 * **Database**: Supabase PostgreSQL (`database/schema.sql`).
 * **Frontend App**: Flutter Multiplatform (`flutter_app/`) for Web, Android, and iOS.
+* **CI/CD Deployment**: GitHub Actions & GitHub Pages (`.github/workflows/deploy.yml`).
 
 ---
 
@@ -50,6 +52,8 @@
 
 ```
 flutterJobs/
+├── .github/workflows/        # CI/CD GitHub Actions for auto-deploying Web to GitHub Pages
+│   └── deploy.yml
 ├── backend/                  # Node.js + Express REST API Server
 │   ├── src/
 │   │   ├── config/           # Supabase client setup
@@ -76,7 +80,15 @@ flutterJobs/
 
 ---
 
-## 🚀 How to Run
+## 🌐 Automated Web Deployment via Git
+
+Every time you push code to `main` branch (`git push -u origin main`), GitHub Actions will automatically:
+1. Compile your Flutter Web application.
+2. Publish it live on **GitHub Pages**: `https://kalpeshsomani007.github.io/flutterJobs/`
+
+---
+
+## 🚀 How to Run Locally
 
 ### Quick Start (One Command)
 Run the executable startup script:
