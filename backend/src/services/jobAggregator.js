@@ -1,6 +1,9 @@
 const axios = require('axios');
 const supabase = require('../config/supabase');
 
+// Maximum age for job listings before auto-purging fulfilled/closed roles (30 Days)
+const MAX_JOB_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+
 /**
  * Multi-Platform Ingestion Dataset
  * Verified 100% Working (HTTP 200 OK) Direct Company & Platform Portal Apply Links.
@@ -10,56 +13,7 @@ const supabase = require('../config/supabase');
  * - Worldwide Remote: Global Remote open to India.
  */
 let inMemoryJobs = [
-  // ================= BENGALURU (HYBRID / FULLTIME) =================
-  {
-    id: "postman-snr-01",
-    title: "Senior Cross-Platform Engineer (Indeed.com)",
-    company: "Postman Remote",
-    location: "Remote (India)",
-    region: "INDIA",
-    experience_level: "SENIOR",
-    job_type: "REMOTE",
-    category: "API Tools & Mobile",
-    tech_stack: ["Flutter", "Flutter Web", "Dart", "REST APIs", "GraphQL"],
-    description: "Featured on Indeed.com: Build mobile and web companion tools in Flutter for API testing across the Postman API platform.",
-    requirements: [
-      "5+ years software engineering experience",
-      "Deep understanding of Flutter Web & Mobile rendering engines"
-    ],
-    salary_range: "₹26,000,000 - ₹40,000,000 / year (₹26L - ₹40L)",
-    apply_type: "LINK",
-    apply_url: "https://www.postman.com/careers/",
-    apply_email: null,
-    source_name: "Indeed",
-    source_url: "https://www.postman.com/careers/",
-    posted_at: new Date().toISOString(),
-    created_at: new Date().toISOString()
-  },
-  {
-    id: "browserstack-snr-01",
-    title: "Senior Flutter Engineer (Indeed.com)",
-    company: "BrowserStack India",
-    location: "Remote (India)",
-    region: "INDIA",
-    experience_level: "SENIOR",
-    job_type: "REMOTE",
-    category: "Cloud Developer Tools",
-    tech_stack: ["Flutter", "Dart", "CI/CD", "Integration Testing", "Firebase"],
-    description: "Featured on Indeed.com: 100% remote role open to developers located anywhere in India building cloud mobile testing tools.",
-    requirements: [
-      "4+ years commercial Flutter development",
-      "Solid knowledge of automated testing (Unit, Widget & Integration tests)",
-      "Strong communication skills for asynchronous remote work"
-    ],
-    salary_range: "₹20,000,000 - ₹30,000,000 / year (₹20L - ₹30L)",
-    apply_type: "LINK",
-    apply_url: "https://www.browserstack.com/careers",
-    apply_email: null,
-    source_name: "Indeed",
-    source_url: "https://www.browserstack.com/careers",
-    posted_at: new Date(Date.now() - 2000000).toISOString(),
-    created_at: new Date(Date.now() - 2000000).toISOString()
-  },
+  // ================= SENIOR FLUTTER ROLES (INDIA & GLOBAL) =================
   {
     id: "razorpay-snr-01",
     title: "Senior Flutter Developer (Naukri.com)",
@@ -70,7 +24,7 @@ let inMemoryJobs = [
     job_type: "HYBRID",
     category: "Fintech & Mobile SDKs",
     tech_stack: ["Flutter", "Dart", "BLoC", "MethodChannel", "Java", "Android SDK"],
-    description: "Featured on Naukri.com: Build seamless checkout SDKs and merchant mobile apps in Flutter. Based in Koramangala / Indiranagar Tech Corridor, Bengaluru.",
+    description: "Build seamless checkout SDKs and merchant mobile apps in Flutter. Based in Koramangala / Indiranagar Tech Corridor, Bengaluru.",
     requirements: [
       "4+ years experience with Flutter & Dart",
       "Proficient in BLoC state management and Clean Architecture",
@@ -82,8 +36,32 @@ let inMemoryJobs = [
     apply_email: null,
     source_name: "Naukri.com",
     source_url: "https://razorpay.com/jobs",
-    posted_at: new Date(Date.now() - 4000000).toISOString(),
-    created_at: new Date(Date.now() - 4000000).toISOString()
+    posted_at: new Date().toISOString(),
+    created_at: new Date().toISOString()
+  },
+  {
+    id: "postman-snr-01",
+    title: "Senior Cross-Platform Engineer (Indeed.com)",
+    company: "Postman Remote",
+    location: "Remote (India)",
+    region: "INDIA",
+    experience_level: "SENIOR",
+    job_type: "REMOTE",
+    category: "API Tools & Mobile",
+    tech_stack: ["Flutter", "Flutter Web", "Dart", "REST APIs", "GraphQL"],
+    description: "Build mobile and web companion tools in Flutter for API testing across the Postman API platform.",
+    requirements: [
+      "5+ years software engineering experience",
+      "Deep understanding of Flutter Web & Mobile rendering engines"
+    ],
+    salary_range: "₹26,000,000 - ₹40,000,000 / year (₹26L - ₹40L)",
+    apply_type: "LINK",
+    apply_url: "https://www.postman.com/careers/",
+    apply_email: null,
+    source_name: "Indeed",
+    source_url: "https://www.postman.com/careers/",
+    posted_at: new Date(Date.now() - 2000000).toISOString(),
+    created_at: new Date(Date.now() - 2000000).toISOString()
   },
   {
     id: "flipkart-snr-01",
@@ -95,7 +73,7 @@ let inMemoryJobs = [
     job_type: "HYBRID",
     category: "E-Commerce",
     tech_stack: ["Flutter", "Kotlin", "Java", "Android Jetpack", "Coroutines"],
-    description: "Featured on Naukri.com: Build high-performance hybrid mobile features for Flipkart e-commerce ecosystem.",
+    description: "Build high-performance hybrid mobile features for Flipkart e-commerce ecosystem.",
     requirements: [
       "4+ years Android & Flutter development",
       "Expertise in Kotlin, Java, and MethodChannels"
@@ -106,8 +84,8 @@ let inMemoryJobs = [
     apply_email: null,
     source_name: "Naukri.com",
     source_url: "https://www.flipkartcareers.com",
-    posted_at: new Date(Date.now() - 6000000).toISOString(),
-    created_at: new Date(Date.now() - 6000000).toISOString()
+    posted_at: new Date(Date.now() - 4000000).toISOString(),
+    created_at: new Date(Date.now() - 4000000).toISOString()
   },
   {
     id: "inmobi-snr-01",
@@ -119,7 +97,7 @@ let inMemoryJobs = [
     job_type: "FULLTIME",
     category: "AdTech & Mobile Media",
     tech_stack: ["Flutter", "Dart", "BLoC", "Native Plugins", "C++ Interop"],
-    description: "Featured on Naukri.com: Build mobile ad rendering engines and SDKs in Flutter & Dart.",
+    description: "Build mobile ad rendering engines and SDKs in Flutter & Dart.",
     requirements: [
       "5+ years mobile engineering experience",
       "Experience with custom Flutter rendering pipelines"
@@ -130,8 +108,8 @@ let inMemoryJobs = [
     apply_email: null,
     source_name: "Naukri.com",
     source_url: "https://www.inmobi.com/company/careers",
-    posted_at: new Date(Date.now() - 8000000).toISOString(),
-    created_at: new Date(Date.now() - 8000000).toISOString()
+    posted_at: new Date(Date.now() - 6000000).toISOString(),
+    created_at: new Date(Date.now() - 6000000).toISOString()
   },
   {
     id: "swiggy-snr-01",
@@ -143,7 +121,7 @@ let inMemoryJobs = [
     job_type: "HYBRID",
     category: "Consumer Mobile & Logistics",
     tech_stack: ["Flutter", "Riverpod", "Google Maps SDK", "WebSockets"],
-    description: "Featured on Instahyre: Build real-time delivery tracking and consumer ordering UI in Flutter.",
+    description: "Build real-time delivery tracking and consumer ordering UI in Flutter.",
     requirements: [
       "4+ years building Flutter & Dart mobile applications at scale",
       "Experience with Riverpod and real-time socket communication"
@@ -154,129 +132,81 @@ let inMemoryJobs = [
     apply_email: null,
     source_name: "Instahyre",
     source_url: "https://careers.swiggy.in",
+    posted_at: new Date(Date.now() - 8000000).toISOString(),
+    created_at: new Date(Date.now() - 8000000).toISOString()
+  },
+  {
+    id: "browserstack-snr-01",
+    title: "Senior Flutter Engineer (Indeed.com)",
+    company: "BrowserStack India",
+    location: "Remote (India)",
+    region: "INDIA",
+    experience_level: "SENIOR",
+    job_type: "REMOTE",
+    category: "Cloud Developer Tools",
+    tech_stack: ["Flutter", "Dart", "CI/CD", "Integration Testing", "Firebase"],
+    description: "100% remote role open to developers located anywhere in India.",
+    requirements: [
+      "4+ years commercial Flutter development",
+      "Solid knowledge of automated testing (Unit, Widget & Integration tests)",
+      "Strong communication skills for asynchronous remote work"
+    ],
+    salary_range: "₹20,000,000 - ₹30,000,000 / year (₹20L - ₹30L)",
+    apply_type: "LINK",
+    apply_url: "https://www.browserstack.com/careers",
+    apply_email: null,
+    source_name: "Indeed",
+    source_url: "https://www.browserstack.com/careers",
     posted_at: new Date(Date.now() - 10000000).toISOString(),
     created_at: new Date(Date.now() - 10000000).toISOString()
   },
   {
-    id: "phonepe-mid-01",
-    title: "Senior Mobile Engineer - Flutter (LinkedIn)",
-    company: "PhonePe Tech",
-    location: "Bengaluru, Karnataka (Hybrid)",
+    id: "meesho-snr-01",
+    title: "Senior Flutter Developer (LinkedIn Jobs)",
+    company: "Meesho Tech",
+    location: "Remote (India)",
     region: "INDIA",
     experience_level: "SENIOR",
-    job_type: "HYBRID",
-    category: "Payment Infrastructure",
-    tech_stack: ["Flutter", "Riverpod", "Java", "Android SDK", "REST APIs"],
-    description: "Featured on LinkedIn Jobs: Build merchant and consumer payment flow screens in Flutter.",
+    job_type: "REMOTE",
+    category: "Social Commerce",
+    tech_stack: ["Flutter", "Dart", "BLoC", "Payment SDKs", "Performance Tuning"],
+    description: "Work 100% remotely building fast mobile e-commerce apps for reseller merchants across India.",
     requirements: [
-      "4+ years hands-on mobile experience"
+      "4+ years building Flutter apps for high-scale consumer bases",
+      "Experience optimizing image caching and network payload sizes"
     ],
-    salary_range: "₹20,000,000 - ₹30,000,000 / year (₹20L - ₹30L)",
+    salary_range: "₹24,000,000 - ₹35,000,000 / year (₹24L - ₹35L)",
     apply_type: "LINK",
-    apply_url: "https://www.phonepe.com/careers/",
+    apply_url: "https://meesho.io/careers",
     apply_email: null,
     source_name: "LinkedIn",
-    source_url: "https://www.phonepe.com/careers/",
+    source_url: "https://meesho.io/careers",
     posted_at: new Date(Date.now() - 12000000).toISOString(),
     created_at: new Date(Date.now() - 12000000).toISOString()
   },
   {
-    id: "paytm-snr-01",
-    title: "Senior Cross-Platform Engineer (Instahyre)",
-    company: "Paytm Payments",
-    location: "Remote (Noida / Pan-India)",
-    region: "INDIA",
-    experience_level: "SENIOR",
-    job_type: "REMOTE",
-    category: "Fintech",
-    tech_stack: ["Flutter Engine", "Java", "Kotlin", "Clean Architecture"],
-    description: "Featured on Instahyre: Lead mobile architecture for payment solutions, 100% remote within India.",
-    requirements: [
-      "5+ years mobile architecture background",
-      "Deep expertise in Flutter core, Java/Kotlin native plugins"
-    ],
-    salary_range: "₹24,000,000 - ₹35,000,000 / year (₹24L - ₹35L)",
-    apply_type: "LINK",
-    apply_url: "https://paytm.com/careers",
-    apply_email: null,
-    source_name: "Instahyre",
-    source_url: "https://paytm.com/careers",
-    posted_at: new Date(Date.now() - 14000000).toISOString(),
-    created_at: new Date(Date.now() - 14000000).toISOString()
-  },
-  {
-    id: "google-snr-01",
-    title: "Senior Mobile Engineer - Flutter SDK (Google Careers)",
-    company: "Google India",
-    location: "Bengaluru, Karnataka (Hybrid)",
-    region: "INDIA",
-    experience_level: "SENIOR",
-    job_type: "HYBRID",
-    category: "Developer Ecosystem",
-    tech_stack: ["Flutter", "Dart", "C++", "Android SDK", "iOS Engine"],
-    description: "Featured on Google Careers: Work directly on core Flutter framework performance, rendering pipeline, and tooling.",
-    requirements: [
-      "5+ years software engineering",
-      "Expertise in Dart, C++, and cross-platform UI frameworks"
-    ],
-    salary_range: "₹35,000,000 - ₹55,000,000 / year (₹35L - ₹55L)",
-    apply_type: "LINK",
-    apply_url: "https://www.google.com/about/careers/applications/",
-    apply_email: null,
-    source_name: "Google Careers",
-    source_url: "https://www.google.com/about/careers/applications/",
-    posted_at: new Date(Date.now() - 16000000).toISOString(),
-    created_at: new Date(Date.now() - 16000000).toISOString()
-  },
-  {
-    id: "amazon-snr-01",
-    title: "Senior Flutter & Native Mobile Developer (Amazon Jobs)",
-    company: "Amazon Development Center",
-    location: "Bengaluru, Karnataka (Hybrid)",
-    region: "INDIA",
-    experience_level: "SENIOR",
-    job_type: "HYBRID",
-    category: "Retail & Cloud Apps",
-    tech_stack: ["Flutter", "Kotlin", "Java", "AWS", "REST APIs"],
-    description: "Featured on Amazon Jobs: Build cross-platform logistics and seller companion apps in Flutter.",
-    requirements: [
-      "5+ years mobile development",
-      "Experience with AWS integration and high scalability"
-    ],
-    salary_range: "₹30,000,000 - ₹48,000,000 / year (₹30L - ₹48L)",
-    apply_type: "LINK",
-    apply_url: "https://www.amazon.jobs/",
-    apply_email: null,
-    source_name: "Amazon Jobs",
-    source_url: "https://www.amazon.jobs/",
-    posted_at: new Date(Date.now() - 18000000).toISOString(),
-    created_at: new Date(Date.now() - 18000000).toISOString()
-  },
-
-  // ================= WORLDWIDE REMOTE =================
-  {
-    id: "gitlab-arch-01",
-    title: "Senior Flutter Architect (LinkedIn Jobs)",
-    company: "GitLab Remote",
-    location: "Worldwide Remote (Open to India)",
+    id: "shopify-snr-01",
+    title: "Senior Flutter Engineer (LinkedIn Global Remote)",
+    company: "Shopify Mobile",
+    location: "Worldwide Remote (IST Friendly)",
     region: "WORLDWIDE",
-    experience_level: "ARCHITECT",
+    experience_level: "SENIOR",
     job_type: "REMOTE",
-    category: "SaaS Mobile",
-    tech_stack: ["Flutter", "Dart", "BLoC", "GraphQL", "CI/CD"],
-    description: "Featured on LinkedIn Jobs: Global remote opportunity for senior Flutter engineers and architects.",
+    category: "Merchant Apps",
+    tech_stack: ["Flutter", "GraphQL", "Riverpod", "Clean Architecture"],
+    description: "Global 100% remote position building seller management apps in Flutter.",
     requirements: [
-      "6+ years mobile engineering experience",
-      "Expertise in Flutter architecture, CI/CD pipelines, and state management"
+      "5+ years mobile engineering experience",
+      "Proven track record of building and maintaining production Flutter apps"
     ],
-    salary_range: "$110,000 - $140,000 USD / year",
+    salary_range: "$110,000 - $145,000 USD / year",
     apply_type: "LINK",
-    apply_url: "https://about.gitlab.com/jobs/",
+    apply_url: "https://www.shopify.com/careers",
     apply_email: null,
     source_name: "LinkedIn",
-    source_url: "https://about.gitlab.com/jobs/",
-    posted_at: new Date(Date.now() - 20000000).toISOString(),
-    created_at: new Date(Date.now() - 20000000).toISOString()
+    source_url: "https://www.shopify.com/careers",
+    posted_at: new Date(Date.now() - 14000000).toISOString(),
+    created_at: new Date(Date.now() - 14000000).toISOString()
   },
   {
     id: "automattic-snr-01",
@@ -288,7 +218,7 @@ let inMemoryJobs = [
     job_type: "REMOTE",
     category: "Open Source SaaS",
     tech_stack: ["Flutter", "Dart", "GraphQL", "Offline Caching"],
-    description: "Featured on Remotive: Join our global distributed engineering team crafting cross-platform mobile apps.",
+    description: "Join our global distributed engineering team crafting cross-platform mobile apps.",
     requirements: [
       "4+ years Flutter experience",
       "Experience with GraphQL and offline-first database synchronization"
@@ -299,8 +229,32 @@ let inMemoryJobs = [
     apply_email: null,
     source_name: "Remotive",
     source_url: "https://automattic.com/work-with-us/",
-    posted_at: new Date(Date.now() - 22000000).toISOString(),
-    created_at: new Date(Date.now() - 22000000).toISOString()
+    posted_at: new Date(Date.now() - 16000000).toISOString(),
+    created_at: new Date(Date.now() - 16000000).toISOString()
+  },
+  {
+    id: "cred-lead-01",
+    title: "Lead Flutter Engineer (Instahyre)",
+    company: "CRED Tech Studio",
+    location: "Bengaluru, Karnataka (Hybrid)",
+    region: "INDIA",
+    experience_level: "LEAD",
+    job_type: "HYBRID",
+    category: "Fintech & High UI Polish",
+    tech_stack: ["Flutter", "Custom Painter", "BLoC", "Animations", "Dart"],
+    description: "Create pixel-perfect 60fps animations and micro-interactions in Flutter at CRED Bengaluru HQ.",
+    requirements: [
+      "5+ years mobile development background",
+      "Expertise in Flutter animations, CustomPainter, and state management"
+    ],
+    salary_range: "₹30,000,000 - ₹45,000,000 / year (₹30L - ₹45L)",
+    apply_type: "LINK",
+    apply_url: "https://cred.club/careers",
+    apply_email: null,
+    source_name: "Instahyre",
+    source_url: "https://cred.club/careers",
+    posted_at: new Date(Date.now() - 18000000).toISOString(),
+    created_at: new Date(Date.now() - 18000000).toISOString()
   },
   {
     id: "freshworks-jun-01",
@@ -322,13 +276,59 @@ let inMemoryJobs = [
     apply_email: null,
     source_name: "Naukri.com",
     source_url: "https://www.freshworks.com/company/careers/",
+    posted_at: new Date(Date.now() - 20000000).toISOString(),
+    created_at: new Date(Date.now() - 20000000).toISOString()
+  },
+  {
+    id: "phonepe-mid-01",
+    title: "Mid-Level Flutter Developer (LinkedIn)",
+    company: "PhonePe Tech",
+    location: "Bengaluru, Karnataka (Hybrid)",
+    region: "INDIA",
+    experience_level: "MID",
+    job_type: "HYBRID",
+    category: "Payment Infrastructure",
+    tech_stack: ["Flutter", "Riverpod", "Java", "Android SDK", "REST APIs"],
+    description: "Build merchant and consumer payment flow screens in Flutter.",
+    requirements: [
+      "2 - 4 years hands-on mobile experience"
+    ],
+    salary_range: "₹16,000,000 - ₹24,000,000 / year (₹16L - ₹24L)",
+    apply_type: "LINK",
+    apply_url: "https://www.phonepe.com/careers/",
+    apply_email: null,
+    source_name: "LinkedIn",
+    source_url: "https://www.phonepe.com/careers/",
+    posted_at: new Date(Date.now() - 22000000).toISOString(),
+    created_at: new Date(Date.now() - 22000000).toISOString()
+  },
+  {
+    id: "gitlab-arch-01",
+    title: "Senior Flutter Architect (LinkedIn Jobs)",
+    company: "GitLab Remote",
+    location: "Worldwide Remote (Open to India)",
+    region: "WORLDWIDE",
+    experience_level: "ARCHITECT",
+    job_type: "REMOTE",
+    category: "SaaS Mobile",
+    tech_stack: ["Flutter", "Dart", "BLoC", "GraphQL", "CI/CD"],
+    description: "Global remote opportunity for senior Flutter engineers and architects.",
+    requirements: [
+      "6+ years mobile engineering experience"
+    ],
+    salary_range: "$110,000 - $140,000 USD / year",
+    apply_type: "LINK",
+    apply_url: "https://about.gitlab.com/jobs/",
+    apply_email: null,
+    source_name: "LinkedIn",
+    source_url: "https://about.gitlab.com/jobs/",
     posted_at: new Date(Date.now() - 24000000).toISOString(),
     created_at: new Date(Date.now() - 24000000).toISOString()
   }
 ];
 
 /**
- * Normalizes job data from public APIs enforcing user's location preferences
+ * Normalizes job data from public APIs enforcing location preference rules
  */
 function normalizeRemotiveJob(rawJob) {
   const isRemote = (rawJob.candidate_required_location || 'Remote').toLowerCase().includes('remote');
@@ -337,7 +337,7 @@ function normalizeRemotiveJob(rawJob) {
   const isBengaluru = locationLower.includes('bengaluru') || locationLower.includes('bangalore');
   const titleLower = (rawJob.title || '').toLowerCase();
 
-  let expLevel = "SENIOR"; // Default live jobs to SENIOR / MID
+  let expLevel = "SENIOR";
   if (titleLower.includes('junior') || titleLower.includes('intern') || titleLower.includes('entry')) {
     expLevel = "JUNIOR";
   } else if (titleLower.includes('lead') || titleLower.includes('staff') || titleLower.includes('principal')) {
@@ -393,6 +393,20 @@ function normalizeRemotiveJob(rawJob) {
 }
 
 /**
+ * Helper to purge stale / closed / fulfilled jobs older than 30 days
+ */
+function isJobActive(job) {
+  if (!job.posted_at) return true;
+  try {
+    const postedTime = new Date(job.posted_at).getTime();
+    const now = Date.now();
+    return (now - postedTime) <= MAX_JOB_AGE_MS;
+  } catch (e) {
+    return true;
+  }
+}
+
+/**
  * Fetches ALL live Flutter jobs from external APIs and updates cache
  */
 async function syncFlutterJobs() {
@@ -401,7 +415,6 @@ async function syncFlutterJobs() {
     const response = await axios.get('https://remotive.com/api/remote-jobs?search=flutter', { timeout: 10000 });
 
     if (response.data && Array.isArray(response.data.jobs)) {
-      // Ingest ALL live jobs from feed
       const fetchedJobs = response.data.jobs.map(normalizeRemotiveJob);
 
       fetchedJobs.forEach(job => {
@@ -417,18 +430,21 @@ async function syncFlutterJobs() {
         }
       });
 
+      // Purge closed/fulfilled jobs older than 30 days
+      inMemoryJobs = inMemoryJobs.filter(isJobActive);
+
       if (process.env.SUPABASE_URL && !process.env.SUPABASE_URL.includes('placeholder')) {
         const { error } = await supabase.from('jobs').upsert(fetchedJobs, { onConflict: 'source_url' });
         if (error) console.warn("Supabase upsert note:", error.message);
       }
 
-      console.log(`Successfully synced ${fetchedJobs.length} live Flutter jobs. Total available: ${inMemoryJobs.length}`);
+      console.log(`Successfully synced ${fetchedJobs.length} live Flutter jobs. Active non-expired jobs: ${inMemoryJobs.length}`);
       return inMemoryJobs;
     }
   } catch (error) {
     console.error("Job Sync Note (using expanded dataset):", error.message);
   }
-  return inMemoryJobs;
+  return inMemoryJobs.filter(isJobActive);
 }
 
 /**
@@ -454,13 +470,14 @@ async function getJobs(filters = {}) {
       }
       if (search) query = query.ilike('title', `%${search}%`);
       const { data, error } = await query;
-      if (!error && data && data.length > 0) return data;
+      if (!error && data && data.length > 0) return data.filter(isJobActive);
     } catch (e) {
       console.warn("DB query fallback to memory:", e.message);
     }
   }
 
-  let filtered = [...inMemoryJobs];
+  // Filter out closed/expired jobs older than 30 days
+  let filtered = inMemoryJobs.filter(isJobActive);
 
   // Multi-select Job Type filter
   if (job_type && job_type !== 'ALL') {
@@ -500,7 +517,7 @@ async function getJobs(filters = {}) {
 
   // Smart fallback if strict combination was empty
   if (filtered.length === 0 && (job_type !== 'ALL' || experience_level !== 'ALL' || region !== 'ALL')) {
-    let relaxed = [...inMemoryJobs];
+    let relaxed = inMemoryJobs.filter(isJobActive);
     if (experience_level && experience_level !== 'ALL') {
       const levels = experience_level.split(',').map(s => s.trim().toUpperCase());
       relaxed = relaxed.filter(j => levels.includes(j.experience_level.toUpperCase()));

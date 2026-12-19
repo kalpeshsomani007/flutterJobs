@@ -83,9 +83,21 @@ class ApiService {
       // Ignore network errors
     }
 
-    // Merge live feeds with fallback master dataset
-    final allJobs = [...liveJobs, ..._getCuratedFallbackJobs()];
+    // Merge live feeds with fallback master dataset and filter out closed/fulfilled jobs older than 30 days
+    final allJobs = [...liveJobs, ..._getCuratedFallbackJobs()].where(_isJobActive).toList();
     return _applyFilters(allJobs, search: search, jobType: jobType, region: region, experienceLevel: experienceLevel);
+  }
+
+  /// Checks if a job posting is active (posted within last 30 days)
+  static bool _isJobActive(Job job) {
+    if (job.postedAt.isEmpty) return true;
+    try {
+      final postedTime = DateTime.parse(job.postedAt);
+      final now = DateTime.now();
+      return now.difference(postedTime).inDays <= 30;
+    } catch (e) {
+      return true;
+    }
   }
 
   /// Fetches a single detailed job by ID
@@ -201,7 +213,7 @@ class ApiService {
         applyType: "LINK",
         applyUrl: "https://www.postman.com/careers/",
         sourceName: "Indeed",
-        postedAt: "Just now",
+        postedAt: DateTime.now().toIso8601String(),
       ),
       Job(
         id: "browserstack-snr-01",
@@ -219,7 +231,7 @@ class ApiService {
         applyType: "LINK",
         applyUrl: "https://www.browserstack.com/careers",
         sourceName: "Indeed",
-        postedAt: "1 hour ago",
+        postedAt: DateTime.now().subtract(const Duration(hours: 2)).toIso8601String(),
       ),
       Job(
         id: "razorpay-snr-01",
@@ -237,7 +249,7 @@ class ApiService {
         applyType: "LINK",
         applyUrl: "https://razorpay.com/jobs",
         sourceName: "Naukri.com",
-        postedAt: "2 hours ago",
+        postedAt: DateTime.now().subtract(const Duration(hours: 4)).toIso8601String(),
       ),
       Job(
         id: "flipkart-snr-01",
@@ -255,7 +267,7 @@ class ApiService {
         applyType: "LINK",
         applyUrl: "https://www.flipkartcareers.com",
         sourceName: "Naukri.com",
-        postedAt: "3 hours ago",
+        postedAt: DateTime.now().subtract(const Duration(hours: 6)).toIso8601String(),
       ),
       Job(
         id: "swiggy-snr-01",
@@ -273,7 +285,7 @@ class ApiService {
         applyType: "LINK",
         applyUrl: "https://careers.swiggy.in",
         sourceName: "Instahyre",
-        postedAt: "Yesterday",
+        postedAt: DateTime.now().subtract(const Duration(days: 1)).toIso8601String(),
       ),
       Job(
         id: "gitlab-arch-01",
@@ -291,7 +303,7 @@ class ApiService {
         applyType: "LINK",
         applyUrl: "https://about.gitlab.com/jobs/",
         sourceName: "LinkedIn",
-        postedAt: "2 days ago",
+        postedAt: DateTime.now().subtract(const Duration(days: 2)).toIso8601String(),
       ),
     ];
   }
